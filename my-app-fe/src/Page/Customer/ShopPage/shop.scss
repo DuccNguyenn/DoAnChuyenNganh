@@ -1,0 +1,41 @@
+.shop-container {
+  .shop-container_list {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    .list__categoris {
+      margin-top: 100px;
+      margin-right: 10px;
+    }
+    .list__products {
+      margin-top: 90px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      justify-content: center;
+
+      .item-img {
+        width: 300px;
+        height: 100px;
+        object-fit: contain;
+        margin: 0 auto;
+        margin-top: 35px;
+      }
+      .item-name {
+        text-align: center;
+        font-size: 23px;
+        margin-top: 10px;
+        font-weight: bold;
+      }
+      .item-price {
+        text-align: center;
+        font-size: 18px;
+        margin-top: 10px;
+        font-weight: bold;
+      }
+      .item-addcart {
+        text-align: center;
+        margin-top: 10px;
+      }
+    }
+  }
+}

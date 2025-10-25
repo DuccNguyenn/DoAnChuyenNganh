@@ -1,0 +1,292 @@
+.home-blg {
+  width: 100%;
+  height: 600px;
+  position: relative;
+  background: linear-gradient(to bottom, #fcfcf7 6%, #f5eead 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 300px;
+
+  .home-blg-title {
+    max-width: 500px;
+
+    h1 {
+      font-size: 48px;
+      font-weight: 700;
+      margin-bottom: 20px;
+
+      .highlight {
+        color: #4caf50;
+      }
+    }
+
+    p {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 30px;
+    }
+
+    .learn-more-btn {
+      background-color: black;
+      color: white;
+      padding: 12px 24px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+  }
+
+  .home-blg-img {
+    width: 400px;
+    height: auto;
+    object-fit: contain;
+  }
+}
+
+.home-hotell {
+  display: flex;
+  justify-content: center;
+  margin-top: 56px;
+  margin-bottom: 56px;
+  .home-hotell-support {
+    display: flex;
+    margin-right: 50px;
+  }
+  .home-hotell-payment {
+    display: flex;
+    margin-right: 50px;
+  }
+  .home-hotell-refund {
+    display: flex;
+    margin-right: 50px;
+  }
+  .home-hotell-ship {
+    display: flex;
+  }
+}
+
+.home-banner {
+  .home-banner-container {
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+
+    .home-banner-one {
+      position: relative;
+      width: 800px;
+      height: 367px;
+      background: #def1bd;
+      margin-right: 20px;
+      .home-banner1-img {
+        width: 500px;
+        height: 300px;
+        object-fit: cover;
+        margin-top: 50px;
+      }
+      .banner1-content {
+        position: absolute;
+        top: 10%;
+        left: 70%;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        .sale-label {
+          font-size: 16px;
+          text-transform: uppercase;
+          color: #555;
+          margin-top: 30px;
+        }
+        h3 {
+          margin: 10px 0;
+          .discount {
+            color: #517907;
+            font-weight: bold;
+            font-size: 20px;
+          }
+        }
+
+        .product-title {
+          font-size: 32px;
+          font-weight: bold;
+          margin: 0;
+          line-height: 1.2;
+        }
+
+        .product {
+          font-size: 16px;
+          margin-top: 5px;
+        }
+
+        .shop-btn {
+          margin-top: 15px;
+          background-color: white;
+          border: 1px solid black;
+          padding: 15px 25px;
+          cursor: pointer;
+          font-weight: bold;
+        }
+      }
+    }
+    .home-banner-two {
+      width: 300px;
+      height: 367px;
+      background: #fdf8d0;
+
+      .banner2-content {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        h1 {
+          font-size: 40px;
+          font-weight: bold;
+        }
+      }
+      .home-banner2-img {
+        width: 320px;
+        height: 165px;
+        object-fit: contain;
+      }
+    }
+  }
+}
+
+.list-categori {
+  .list-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin: 50px 100px 30px 100px;
+
+    .list-categori__title {
+      font-weight: bold;
+      font-size: 33px;
+      margin-left: 100px;
+      letter-spacing: 2px;
+    }
+
+    .list-categori__items {
+      display: flex;
+      gap: 16px;
+      font-size: 20px;
+      align-items: center;
+      margin-left: 40px;
+
+      span {
+        padding: 8px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        font-weight: 500;
+        font-family: "Roboto", monospace;
+
+        &:hover {
+          background: #e6f0ff;
+          color: #1677ff;
+        }
+      }
+    }
+  }
+  .list-categori__products-container {
+    background: linear-gradient(to left, #ffffff 0%, #fdf8d0 58%, #ffffff 97%);
+    display: flex;
+    justify-content: center;
+    .list-categori__products {
+      display: grid;
+      position: relative;
+      grid-template-columns: repeat(3, 1fr);
+      justify-content: center;
+
+      .item-img {
+        width: 300px;
+        height: 100px;
+        object-fit: contain;
+        margin: 0 auto;
+        margin-top: 35px;
+      }
+      .item-name {
+        text-align: center;
+        font-size: 23px;
+        margin-top: 10px;
+        font-weight: bold;
+      }
+      .item-price {
+        text-align: center;
+        font-size: 18px;
+        margin-top: 10px;
+        font-weight: bold;
+      }
+      .item-addcart {
+        text-align: center;
+        margin-top: 10px;
+      }
+    }
+  }
+}
+
+.related-products-container {
+  margin-top: 40px;
+  h1 {
+    font-size: 28px;
+    margin-bottom: 20px;
+  }
+  .related-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    justify-items: center;
+    justify-content: center;
+  }
+  .related-product {
+    width: 220px;
+    min-height: 380px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    padding: 24px 16px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: box-shadow 0.2s;
+    &:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+    img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      margin-bottom: 12px;
+      display: block;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 8px 0 0 0;
+      text-align: center;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .related-product_price {
+      color: #1677ff;
+      font-weight: bold;
+      margin: 12px 0 8px 0;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      font-size: 20px;
+    }
+    .related-product_addcart {
+      margin-top: auto;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+  }
+}
