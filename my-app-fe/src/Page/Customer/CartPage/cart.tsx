@@ -2,9 +2,8 @@
 import {
   Button,
   Card,
-  Col,
+  Empty,
   Popconfirm,
-  Row,
   Select,
   Space,
   Table,
@@ -12,7 +11,7 @@ import {
 } from "antd";
 import React, { useEffect, useState } from "react";
 
-import { DeleteTwoTone } from "@ant-design/icons";
+import { DeleteTwoTone, ShoppingCartOutlined } from "@ant-design/icons";
 import "./cart.scss";
 import {
   getPayMethodAction,
@@ -38,7 +37,7 @@ interface DataType {
 interface CartItem {
   product: {
     _id: string;
-    image: string,
+    image: string;
     name: string;
     price: number;
   };
@@ -68,7 +67,7 @@ const CartPage = (props: IProps) => {
   const [showAccountInfo, setShowAccountInfo] = useState(false);
   const userCart = Array.isArray(cart) ? cart[0] : cart;
 
-  console.log(cart)
+  console.log(cart);
 
   // Lấy thông tin người dùng
   useEffect(() => {
@@ -123,92 +122,88 @@ const CartPage = (props: IProps) => {
     }
   };
 
-const handleCheckout = async () => {
-  try {
-    const orderItems = dataSource.map((item: any) => ({
-      product: String(item.key),
-      quantity: item.quantity,
-    }));
+  const handleCheckout = async () => {
+    try {
+      const orderItems = dataSource.map((item: any) => ({
+        product: String(item.key),
+        quantity: item.quantity,
+      }));
 
-    if (orderItems.length === 0) {
-      toast.error("Giỏ hàng trống!");
-      return;
-    }
-    if (selectedPayMethod === null) {
-      toast.error("Vui lòng chọn phương thức thanh toán!");
-      return;
-    }
-
-    // 1. Tạo body đơn hàng
-    const orderBody = {
-      user: cartData.data.user,
-      items: orderItems,
-      method: selectedPayMethod,
-    };
-
-    // 2. Tìm tên của phương thức thanh toán đã chọn
-    // payMethod là state bạn đã lấy từ getPayMethodAction()
-    const selectedMethodObject = payMethod.find(
-      (item: any) => item._id === selectedPayMethod
-    );
-
-    if (!selectedMethodObject) {
-      toast.error("Phương thức thanh toán không hợp lệ!");
-      return;
-    }
-
-    // Lấy tên phương thức, chuyển sang chữ thường để dễ so sánh
-    const methodName = selectedMethodObject.method.toLowerCase();
-
-    // 3. Quyết định luồng dựa trên tên
-    if (methodName.includes("vnpay")) {
-      
-      // --- LUỒNG THANH TOÁN ONLINE VNPAY ---
-      
-      toast.info("Đang chuyển đến cổng thanh toán VNPay...");
-
-      
-      // Gọi API /create-vnpay
-      const res = await sendRequest<IBackendRes<any>>({
-        url: `${process.env.NEXT_PUBLIC_BE_URL}/order/create-vnpay`,
-        method: "POST",
-        body: orderBody,
-      });
-      console.log('Phản hồi từ backend:', res);
-
-      // Nhờ Bước 1, response của chúng ta sẽ có res.data.paymentUrl
-      if (res?.data?.data?.paymentUrl) {
-        // Tự động chuyển hướng người dùng đến cổng VNPay
-        window.location.href = res.data.data.paymentUrl;
-      } else {
-        toast.error(res?.message || "Tạo thanh toán VNPay thất bại!");
+      if (orderItems.length === 0) {
+        toast.error("Giỏ hàng trống!");
+        return;
+      }
+      if (selectedPayMethod === null) {
+        toast.error("Vui lòng chọn phương thức thanh toán!");
+        return;
       }
 
-    } else {
+      // 1. Tạo body đơn hàng
+      const orderBody = {
+        user: cartData.data.user,
+        items: orderItems,
+        method: selectedPayMethod,
+      };
 
-      // --- LUỒNG THANH TOÁN OFFLINE (COD / Chuyển khoản ngân hàng) ---
-      // Đây là code cũ của bạn, đã sửa lỗi statusCode 201 -> 200
-      
-      const res = await sendRequest<IBackendRes<any>>({
-        url: `${process.env.NEXT_PUBLIC_BE_URL}/order`,
-        method: "POST",
-        body: orderBody,
-      });
+      // 2. Tìm tên của phương thức thanh toán đã chọn
+      // payMethod là state bạn đã lấy từ getPayMethodAction()
+      const selectedMethodObject = payMethod.find(
+        (item: any) => item._id === selectedPayMethod
+      );
 
-      if (res?.statusCode === 201) {
-        for (const item of dataSource) {
-          await handleDeleteItem(cartData.data.user, String(item?.key));
+      if (!selectedMethodObject) {
+        toast.error("Phương thức thanh toán không hợp lệ!");
+        return;
+      }
+
+      // Lấy tên phương thức, chuyển sang chữ thường để dễ so sánh
+      const methodName = selectedMethodObject.method.toLowerCase();
+
+      // 3. Quyết định luồng dựa trên tên
+      if (methodName.includes("vnpay")) {
+        // --- LUỒNG THANH TOÁN ONLINE VNPAY ---
+
+        toast.info("Đang chuyển đến cổng thanh toán VNPay...");
+
+        // Gọi API /create-vnpay
+        const res = await sendRequest<IBackendRes<any>>({
+          url: `${process.env.NEXT_PUBLIC_BE_URL}/order/create-vnpay`,
+          method: "POST",
+          body: orderBody,
+        });
+        console.log("Phản hồi từ backend:", res);
+
+        // Nhờ Bước 1, response của chúng ta sẽ có res.data.paymentUrl
+        if (res?.data?.data?.paymentUrl) {
+          // Tự động chuyển hướng người dùng đến cổng VNPay
+          window.location.href = res.data.data.paymentUrl;
+        } else {
+          toast.error(res?.message || "Tạo thanh toán VNPay thất bại!");
         }
-        toast.success("Đặt hàng thành công!");
-        router.push("/order");
       } else {
-        toast.error(res?.message || "Có lỗi xảy ra khi đặt hàng!");
+        // --- LUỒNG THANH TOÁN OFFLINE (COD / Chuyển khoản ngân hàng) ---
+        // Đây là code cũ của bạn, đã sửa lỗi statusCode 201 -> 200
+
+        const res = await sendRequest<IBackendRes<any>>({
+          url: `${process.env.NEXT_PUBLIC_BE_URL}/order`,
+          method: "POST",
+          body: orderBody,
+        });
+
+        if (res?.statusCode === 201) {
+          for (const item of dataSource) {
+            await handleDeleteItem(cartData.data.user, String(item?.key));
+          }
+          toast.success("Đặt hàng thành công!");
+          router.push("/order");
+        } else {
+          toast.error(res?.message || "Có lỗi xảy ra khi đặt hàng!");
+        }
       }
+    } catch (error) {
+      toast.error("Có lỗi xảy ra khi thanh toán!");
     }
-  } catch (error) {
-    toast.error("Có lỗi xảy ra khi thanh toán!");
-  }
-};
+  };
 
   const columns: TableProps<DataType>["columns"] = [
     {
@@ -239,7 +234,7 @@ const handleCheckout = async () => {
       title: "Số Lượng",
       dataIndex: "quantity",
       key: "quantity",
-      align: "center"
+      align: "center",
     },
     {
       title: "Tổng Tiền",
@@ -285,62 +280,77 @@ const handleCheckout = async () => {
   const cartName = cartData?.data?.items.map((item: CartItem) => {
     return item.product.name;
   });
+
+  const hanldeShopNow = () => {
+    router.push("/shop")
+  }
   return (
     <>
       <div className="cart-wrapper">
         <div className="cart-container">
           <div className="cart-header">
-            <h1
-              style={{
-                fontSize: "30px",
-                fontWeight: "bold",
-                color: "rgb(234 27 37)",
-                marginTop: "50px",
-                marginBottom: "50px",
-                marginLeft: "10px",
-              }}
-            >
-              Giỏ Hàng
-            </h1>
+            <span className="cart-badge">Giỏ hàng của bạn</span>
+            <h1>Giỏ Hàng</h1>
+            <p>Kiểm tra sản phẩm và hoàn tất thanh toán chỉ với vài bước.</p>
           </div>
           <div className="cart-content">
-            <Row gutter={[24, 24]}>
-              <Col flex="1 1 200px">
-                <Table<DataType> columns={columns} dataSource={dataSource} />
-              </Col>
-              <Col flex="0 1 300px">
+            <div className="cart-main">
+              <div className="cart-table-card">
+                <Table<DataType>
+                  columns={columns}
+                  dataSource={dataSource}
+                  pagination={false}
+                  locale={{
+                    emptyText: (
+                      <Empty
+                        image={Empty.PRESENTED_IMAGE_SIMPLE} // Hoặc để mặc định nếu muốn ảnh lớn
+                        description={
+                          <span style={{ color: '#999' }}>
+                            Giỏ hàng của bạn đang trống
+                          </span>
+                        }
+                      >
+                        {/* Nút bấm Mua sắm ngay */}
+                        <Button 
+                          type="primary" 
+                          onClick={hanldeShopNow}
+                          icon={<ShoppingCartOutlined />} // Thêm icon giỏ hàng nếu thích
+                        >
+                          Mua sắm ngay
+                        </Button>
+                      </Empty>
+                    )
+                  }}
+                />
+              </div>
+              <div className="cart-secondary">
                 <div className="cart-summary">
+                  <div className="cart-summary_header">
+                    <h2>Thông tin đơn hàng</h2>
+                    <span className="cart-summary_count">
+                      {cartData?.data?.items?.length || 0} sản phẩm
+                    </span>
+                  </div>
                   <div className="cart-product-info">
-                    <h2
-                      style={{
-                        fontWeight: "bold",
-                        marginBottom: 8,
-                        color: "#e51414;",
-                      }}
-                    >
-                      Sản phẩm trong giỏ
-                    </h2>
+                    <h3>Sản phẩm trong giỏ</h3>
                     {cartData?.data?.items.map(
                       (item: CartItem, idx: number) => (
                         <div
                           key={item.product._id || idx}
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            margin: "15px 0",
-                            fontSize: 15,
-                          }}
+                          className="cart-product-row"
                         >
-                          <span>{item.product.name}</span>
-                          <span>{changeCurrencyVnd(item.product.price)}</span>
+                          <span className="cart-product-name">
+                            {item.product.name}
+                          </span>
+                          <span className="cart-product-price">
+                            {changeCurrencyVnd(item.product.price)}
+                          </span>
                         </div>
                       )
                     )}
                   </div>
                   <div className="total-row">
-                    <span className="label" style={{ fontWeight: "bold" }}>
-                      Tổng tiền
-                    </span>
+                    <span className="label">Tổng tiền</span>
                     <span className="value">
                       {changeCurrencyVnd(
                         dataSource.reduce((total: number, item: any) => {
@@ -352,17 +362,10 @@ const handleCheckout = async () => {
                       )}
                     </span>
                   </div>
-                  <div
-                    style={{
-                      marginBottom: "20px",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "3px",
-                    }}
-                  >
+                  <div className="cart-payment-select">
                     <Select
                       placeholder="Chọn phương thức thanh toán"
-                      style={{ width: 450 }}
+                      style={{ width: "100%" }}
                       options={payMethod?.map((item: any) => ({
                         label: item.method,
                         value: item._id,
@@ -374,15 +377,7 @@ const handleCheckout = async () => {
                     THANH TOÁN
                   </button>
                   {showAccountInfo && (
-                    <div
-                      className="account-info"
-                      style={{
-                        marginTop: 16,
-                        padding: 16,
-                        border: "1px solid #eee",
-                        borderRadius: 8,
-                      }}
-                    >
+                    <div className="account-info">
                       <h4>Thông tin tài khoản nhận thanh toán</h4>
                       <p>
                         <b>Số tài khoản:</b> 123456789
@@ -406,36 +401,37 @@ const handleCheckout = async () => {
                     </div>
                   )}
                 </div>
-              </Col>
-            </Row>
-          </div>
-          <div className="address">
-            <Card
-              title="Địa Chỉ"
-              extra={
-                <Button
-                  onClick={() => {
-                    setIsOpenCreate(true);
-                    setIsDataUpdate(userInfo);
-                  }}
-                >
-                  Cập Nhập Địa Chỉ
-                </Button>
-              }
-              variant="borderless"
-              style={{ width: "100%", maxWidth: "950px" }}
-            >
-              <h3>
-                Người Nhận Hàng:{" "}
-                <span>{userInfo?.name || "Chưa cập nhật"}</span>
-              </h3>
-              <h3>
-                Địa Chỉ: <span>{userInfo?.address || "Chưa cập nhật"}</span>
-              </h3>
-              <h3>
-                Số Điện Thoại: <span>{userInfo?.phone || "Chưa cập nhật"}</span>
-              </h3>
-            </Card>
+                <div className="cart-address">
+                  <Card
+                    title="Địa Chỉ nhận hàng"
+                    extra={
+                      <Button
+                        onClick={() => {
+                          setIsOpenCreate(true);
+                          setIsDataUpdate(userInfo);
+                        }}
+                      >
+                        Cập nhập địa chỉ
+                      </Button>
+                    }
+                    variant="borderless"
+                  >
+                    <h3>
+                      Người nhận:{" "}
+                      <span>{userInfo?.name || "Chưa cập nhật"}</span>
+                    </h3>
+                    <h3>
+                      Địa chỉ:{" "}
+                      <span>{userInfo?.address || "Chưa cập nhật"}</span>
+                    </h3>
+                    <h3>
+                      Số điện thoại:{" "}
+                      <span>{userInfo?.phone || "Chưa cập nhật"}</span>
+                    </h3>
+                  </Card>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

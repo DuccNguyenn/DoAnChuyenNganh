@@ -1,20 +1,12 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import {
-  Button,
-  Input,
-  Form,
-  Modal,
-  Card,
-  Avatar,
-  Typography,
-  Space,
-} from "antd";
+import { Button, Input, Form, Card, Avatar, Typography, Space } from "antd";
 import { GetUserOne, handleUpdateUserAction } from "@/utils/action";
 import { toast } from "react-toastify";
 import { UserOutlined } from "@ant-design/icons";
 import ModalChangePass from "@/componemt/AuthComponent/modal.changepass";
+import "./profile.scss";
 
 const { Title, Text } = Typography;
 
@@ -49,126 +41,80 @@ const Profile = () => {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "50vh", // chiếm hết chiều cao màn hình
-        display: "flex",
-        justifyContent: "center", // căn giữa ngang
-        alignItems: "center", // căn giữa dọc
-        background: "#f9f9f9", // nền nhẹ cho đẹp (có thể bỏ)
-        padding: 20,
-      }}
-    >
-      <Card
-        style={{
-          width: 500,
-          borderRadius: 16,
-          boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
-        }}
-      >
-        <Space direction="vertical" size="large" style={{ width: "100%" }}>
-          <Space
-            align="center"
-            style={{ justifyContent: "center", width: "100%" }}
-          >
-            <Avatar size={80} icon={<UserOutlined />} />
-          </Space>
+    <div className="profile-wrapper">
+      <div className="profile-card">
+        <div className="profile-header">
+          <Avatar size={86} icon={<UserOutlined />} />
+          <div>
+            <Title level={3}>Thông tin cá nhân</Title>
+            <p>Cập nhật thông tin để trải nghiệm mua sắm tốt hơn.</p>
+          </div>
+        </div>
 
-          <Title level={3} style={{ textAlign: "center", marginBottom: 0 }}>
-            Thông tin cá nhân
-          </Title>
-
-          {!editMode ? (
-            <div style={{ lineHeight: "2", textAlign: "center" }}>
-              <p>
-                <Text strong>Email:</Text> {session?.user?.email}
-              </p>
-              <p>
-                <Text strong>Tên:</Text> {isUser?.data?.name}
-              </p>
-              <p>
-                <Text strong>Địa chỉ:</Text> {isUser?.data?.address}
-              </p>
-              <p>
-                <Text strong>Số điện thoại:</Text> {isUser?.data?.phone}
-              </p>
-
-              <Space style={{ marginTop: 16 }}>
-                <Button type="primary" onClick={() => setEditMode(true)}>
-                  ✏️ Chỉnh sửa
-                </Button>
-                <Button danger onClick={() => setShowChangePass(true)}>
-                  🔑 Đổi mật khẩu
-                </Button>
-              </Space>
+        {!editMode ? (
+          <div className="profile-info">
+            <div>
+              <span>Email</span>
+              <strong>{session?.user?.email || "Chưa cập nhật"}</strong>
             </div>
-          ) : (
-            <Form
-              form={form}
-              initialValues={isUser?.data}
-              onFinish={handleEdit}
-              layout="vertical"
+            <div>
+              <span>Tên</span>
+              <strong>{isUser?.data?.name || "Chưa cập nhật"}</strong>
+            </div>
+            <div>
+              <span>Địa chỉ</span>
+              <strong>{isUser?.data?.address || "Chưa cập nhật"}</strong>
+            </div>
+            <div>
+              <span>Số điện thoại</span>
+              <strong>{isUser?.data?.phone || "Chưa cập nhật"}</strong>
+            </div>
+          </div>
+        ) : (
+          <Form
+            form={form}
+            initialValues={isUser?.data}
+            onFinish={handleEdit}
+            layout="vertical"
+            className="profile-form"
+          >
+            <Form.Item name="_id" hidden>
+              <Input />
+            </Form.Item>
+            <Form.Item
+              label="Tên"
+              name="name"
+              rules={[{ required: true, message: "Vui lòng nhập tên" }]}
             >
-              <Form.Item name="_id" hidden>
-                <Input />
-              </Form.Item>
-              <Form.Item
-                label="Tên"
-                name="name"
-                rules={[{ required: true, message: "Vui lòng nhập tên" }]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item label="Địa chỉ" name="address">
-                <Input />
-              </Form.Item>
-              <Form.Item label="Số điện thoại" name="phone">
-                <Input />
-              </Form.Item>
+              <Input />
+            </Form.Item>
+            <Form.Item label="Địa chỉ" name="address">
+              <Input />
+            </Form.Item>
+            <Form.Item label="Số điện thoại" name="phone">
+              <Input />
+            </Form.Item>
+            <div className="profile-actions">
+              <Button htmlType="submit" type="primary">
+                Lưu thay đổi
+              </Button>
+              <Button onClick={() => setEditMode(false)}>Huỷ</Button>
+            </div>
+          </Form>
+        )}
 
-              <Space>
-                <Button htmlType="submit" type="primary">
-                  💾 Lưu
-                </Button>
-                <Button onClick={() => setEditMode(false)}>❌ Hủy</Button>
-              </Space>
-            </Form>
-          )}
-        </Space>
-      </Card>
+        {!editMode && (
+          <div className="profile-buttons">
+            <Button type="primary" onClick={() => setEditMode(true)}>
+              Chỉnh sửa
+            </Button>
+            <Button danger onClick={() => setShowChangePass(true)}>
+              Đổi mật khẩu
+            </Button>
+          </div>
+        )}
+      </div>
 
-      {/* Modal đổi mật khẩu giữ nguyên */}
-      <Modal
-        open={showChangePass}
-        onCancel={() => setShowChangePass(false)}
-        title="🔑 Đổi mật khẩu"
-        footer={null}
-      >
-        <Form
-          layout="vertical"
-          onFinish={(values) => {
-            setShowChangePass(false);
-          }}
-        >
-          <Form.Item
-            label="Mật khẩu cũ"
-            name="oldPassword"
-            rules={[{ required: true, message: "Vui lòng nhập mật khẩu cũ" }]}
-          >
-            <Input.Password />
-          </Form.Item>
-          <Form.Item
-            label="Mật khẩu mới"
-            name="newPassword"
-            rules={[{ required: true, message: "Vui lòng nhập mật khẩu mới" }]}
-          >
-            <Input.Password />
-          </Form.Item>
-          <Button htmlType="submit" type="primary" block>
-            Đổi mật khẩu
-          </Button>
-        </Form>
-      </Modal>
       <ModalChangePass
         isModalOpen={showChangePass}
         setIsModalOpen={setShowChangePass}

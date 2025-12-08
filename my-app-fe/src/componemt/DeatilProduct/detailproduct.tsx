@@ -104,9 +104,8 @@ const DetailPage = (props: any) => {
       } else {
         toast.error("Thêm vào giỏ hàng thất bại");
       }
-    }
-    else {
-      toast.error('Số lượng vượt quá cho phép')
+    } else {
+      toast.error("Số lượng vượt quá cho phép");
     }
   };
 
@@ -128,118 +127,98 @@ const DetailPage = (props: any) => {
     return getId;
   };
 
+  const handleViewCart = () => {
+    router.push("/cart");
+  };
+
   return (
     <>
       <div className="detail-container">
         {!product ? (
-          <div>
-            <Skeleton />
+          <div className="detail-loading">
+            <Skeleton active />
           </div>
         ) : (
           <>
-            <div className="detail-product">
-              <div className="detail-img">
-                <img
-                  src={product?.image}
-                  alt="Product Image"
-                  width={300}
-                  height={300}
-                  style={{ objectFit: "cover" }}
-                />
+            <div className="detail-product_card">
+              <div className="detail-product_media">
+                <div className="detail-img">
+                  <img
+                    src={product?.image}
+                    alt={product?.name || "Product Image"}
+                    width={380}
+                    height={380}
+                    style={{ objectFit: "cover" }}
+                  />
+                </div>
               </div>
               <div className="detail-content">
+                <div className="detail-badge">Sản phẩm nổi bật</div>
                 <div className="detail-title">
                   <h1>{product?.name}</h1>
+                  <p className="detail-subtitle">
+                    {product?.categori?.name || "Đang cập nhật"}
+                  </p>
                 </div>
                 <div className="detail-price">
-                  <span>Giá: {changeCurrencyVnd(product?.price)}/Kg</span>
+                  <span>{changeCurrencyVnd(product?.price)}/Kg</span>
+                  <span className="detail-stock">
+                    Còn lại: {product?.quantity ?? 0} Kg
+                  </span>
                 </div>
                 <div className="detail-quantity">
-                  <h3>
-                    Số Lượng:{" "}
-                    <InputNumber
-                      min={1}
-                      max={1000}
-                      value={ispQuantity}
-                      onChange={onChange}
-                      style={{ width: "45px", textAlign: "center" }}
-                    />
-                  </h3>
+                  <span>Chọn số lượng</span>
+                  <InputNumber
+                    min={1}
+                    max={product?.quantity || 1000}
+                    value={ispQuantity}
+                    onChange={onChange}
+                  />
                 </div>
-
-                <div className="detail-addcart">
+                <div className="detail-actions">
                   <Button
                     onClick={() => handleAddCart()}
                     type="primary"
-                    style={{
-                      backgroundColor: "#ffff",
-                      borderColor: "#000",
-                      color: "#000",
-                      width: "300px",
-                      padding: "25px",
-                      fontSize: "20px",
-                      fontWeight: "bold",
-                    }}
+                    className="detail-btn_primary"
                   >
                     Thêm vào giỏ hàng
                   </Button>
+                  <Button
+                    type="default"
+                    className="detail-btn_secondary"
+                    onClick={handleViewCart}
+                  >
+                    Xem giỏ hàng
+                  </Button>
                 </div>
-
-                {userId ? (
-                  <div className="detail-buy">
-                    <Button
-                      onClick={() => handleBuyProduct()}
-                      type="primary"
-                      style={{
-                        backgroundColor: "#7AEF87",
-                        borderColor: "#7AEF87",
-                        color: "#fff",
-                        width: "300px",
-                        padding: "25px",
-                        fontSize: "20px",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      Mua ngay
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="detail-buy">
-                    <Button
-                      onClick={() => handleBuyProduct()}
-                      type="primary"
-                      disabled
-                      style={{
-                        backgroundColor: "#EA1B25",
-                        borderColor: "#000",
-                        color: "#ffff",
-                        width: "300px",
-                        padding: "25px",
-                        fontSize: "20px",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      Mua ngay
-                    </Button>
-                  </div>
-                )}
               </div>
             </div>
             <div className="detail-description">
-              <h1>Chi tiết sản phẩm</h1>
+              <div className="detail-description_header">
+                <h1>Chi tiết sản phẩm</h1>
+                <div className="detail-description_meta">
+                  <span>
+                    Tồn kho hiện tại:{" "}
+                    <strong>{product?.quantity ?? 0} Kg</strong>
+                  </span>
+                  <span>
+                    Đã chọn: <strong>{ispQuantity} Kg</strong>
+                  </span>
+                </div>
+              </div>
               <p
                 ref={descriptionRef}
                 className={showFullDescription ? "" : "truncate"}
               >
-                - {product?.description}
+                {product?.description}
               </p>
               {isLongDescription && (
-                <span
-                  style={{ color: "#1890ff", cursor: "pointer" }}
+                <button
+                  className="detail-toggle"
                   onClick={() => setShowFullDescription((prev) => !prev)}
                 >
                   {showFullDescription ? "Thu gọn" : "Xem thêm"}
-                </span>
+                </button>
               )}
             </div>
 

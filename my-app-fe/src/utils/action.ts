@@ -1,7 +1,6 @@
 "use server";
 import { auth, signIn } from "@/auth";
 import { getSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { sendRequest } from "./api";
 import { revalidateTag } from "next/cache";
 import { format } from "node:path";

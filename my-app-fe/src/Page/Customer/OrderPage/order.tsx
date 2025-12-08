@@ -1,6 +1,6 @@
 "use client";
-import { Button, Popconfirm, Space, Table, TableProps } from "antd";
-import React from "react";
+import { Button, Modal, Popconfirm, Space, Table, TableProps, Tag } from "antd";
+import React, { useMemo, useState } from "react";
 import "./order.scss";
 import { handleCancleOrderAction } from "@/utils/action";
 import { changeCurrencyVnd } from "@/utils/helper";
@@ -9,10 +9,12 @@ interface DataType {
   key: string;
   image: string;
   name: string;
-  price: number;
+  price: string;
   quantity: number;
   status: string;
-  total: number;
+  total: string;
+  orderId: string;
+  createdAt?: string;
 }
 interface OrderItem {
   product: {
@@ -35,6 +37,7 @@ interface OrderData {
   _id: string;
   user: User;
   items: OrderItem[];
+  createdAt?: string;
 }
 
 interface IProps {
@@ -46,6 +49,26 @@ interface IProps {
 }
 const OrderPage = (props: IProps) => {
   const { orders } = props;
+  const [isDetailVisible, setIsDetailVisible] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<OrderData | null>(null);
+
+  const orderList = useMemo(() => orders?.data || [], [orders?.data]);
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return "Chưa cập nhật";
+    const date = new Date(dateString);
+    return date.toLocaleString("vi-VN");
+  };
+  const openDetailModal = (orderId: string) => {
+    const detail = orderList.find((order) => order._id === orderId);
+    if (detail) {
+      setSelectedOrder(detail);
+      setIsDetailVisible(true);
+    }
+  };
+  const closeDetailModal = () => {
+    setIsDetailVisible(false);
+    setSelectedOrder(null);
+  };
   const cancleOrder = async (id: any) => {
     const res = await handleCancleOrderAction(id);
     if (res) {
@@ -55,6 +78,20 @@ const OrderPage = (props: IProps) => {
     }
   };
   const columns: TableProps<DataType>["columns"] = [
+    {
+      title: "Mã Đơn",
+      dataIndex: "orderId",
+      key: "orderId",
+      align: "center",
+      render: (value: string) => <span className="order-code">{value}</span>,
+    },
+    {
+      title: "Ngày đặt",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      align: "center",
+      render: (value: string | undefined) => <span>{formatDate(value)}</span>,
+    },
     {
       title: " Ảnh",
       dataIndex: "image",
@@ -94,81 +131,132 @@ const OrderPage = (props: IProps) => {
       align: "center",
     },
     {
-      title: "Trạng Thái",
-      dataIndex: "status",
-      key: "status",
-      align: "center",
-    },
-    {
-      title: "Action",
+      title: "Thao tác",
       key: "action",
       align: "center",
       render: (text: any, record: any, index: any) => {
         return (
-          <Popconfirm
-            placement="leftTop"
-            onConfirm={() => cancleOrder(record._id)}
-            title={"Xác nhận hủy đơn hàng ?"}
-            description={"Bạn có chắc chắn muốn đơn hàng này không ?"}
-            okText="Xác nhận"
-            cancelText="Hủy"
-          >
-            <Space size="middle">
-              <span style={{ cursor: "pointer" }}>
-                <Button type="primary" danger>
-                  Huỷ đơn
-                </Button>
-              </span>
-            </Space>
-          </Popconfirm>
+          <Space size="middle">
+            <Button
+              type="primary"
+              onClick={() => openDetailModal(record.orderId)}
+            >
+              Xem đơn
+            </Button>
+            <Popconfirm
+              placement="leftTop"
+              onConfirm={() => cancleOrder(record._id)}
+              title={"Xác nhận hủy đơn hàng ?"}
+              description={"Bạn có chắc chắn muốn đơn hàng này không ?"}
+              okText="Xác nhận"
+              cancelText="Hủy"
+            >
+              <Button type="primary" danger>
+                Huỷ
+              </Button>
+            </Popconfirm>
+          </Space>
         );
       },
     },
   ];
-  let dataSource: DataType[] = [];
-  if (orders?.data && Array.isArray(orders.data)) {
-    dataSource = orders.data.flatMap((order) => {
-      return order.items.map((item) => ({
+  const dataSource: DataType[] = useMemo(() => {
+    return orderList.flatMap((order) =>
+      order.items.map((item) => ({
         key: `${order._id}-${item.product._id}`,
         _id: order._id,
+        orderId: order._id,
+        createdAt: order.createdAt,
         image: item.product.image,
         name: item.product.name,
         quantity: item.quantity,
         price: changeCurrencyVnd(item.product.price),
         status: item.status,
         total: changeCurrencyVnd(item.product.price * item.quantity),
-      }));
-    });
-  }
+      }))
+    );
+  }, [orderList]);
   return (
     <>
-      <div className="order-container">
-        <div className="order-title">
-          <h1
-            style={{
-              fontSize: "30px",
-              fontWeight: "bold",
-              color: "rgb(234 27 37)",
-              marginTop: "50px",
-              marginBottom: "50px",
-              marginLeft: "50px",
-            }}
-          >
-            Đơn Hàng
-          </h1>
-        </div>
-        <div className="order-table">
-          <Table<DataType>
-            columns={columns}
-            dataSource={dataSource}
-            style={{
-              width: "100%",
-              maxWidth: "1200px",
-              margin: "0 auto",
-            }}
-          />
+      <div className="order-wrapper">
+        <div className="order-container">
+          <div className="order-header">
+            <span className="order-badge">Đơn hàng của bạn</span>
+            <h1>Đơn Hàng</h1>
+            <p>Theo dõi trạng thái và chi tiết những lần đặt hàng gần đây.</p>
+          </div>
+          <div className="order-table-card">
+            <Table<DataType>
+              columns={columns}
+              dataSource={dataSource}
+              pagination={{ pageSize: 6 }}
+            />
+          </div>
         </div>
       </div>
+      <Modal
+        open={isDetailVisible}
+        title="Chi tiết đơn hàng"
+        onCancel={closeDetailModal}
+        onOk={closeDetailModal}
+        okText="Đóng"
+        cancelButtonProps={{ style: { display: "none" } }}
+        width={720}
+        className="order-detail-modal"
+      >
+        {selectedOrder && (
+          <div className="order-detail">
+            <div className="order-detail_meta">
+              <div>
+                <span>Mã đơn</span>
+                <strong>{selectedOrder._id}</strong>
+              </div>
+              <div>
+                <span>Ngày đặt</span>
+                <strong>{formatDate(selectedOrder.createdAt)}</strong>
+              </div>
+              <div>
+                <span>Phương thức</span>
+                <strong>{selectedOrder?.pay?.method || "Chưa cập nhật"}</strong>
+              </div>
+            </div>
+            <div className="order-detail_items">
+              {selectedOrder.items.map((item) => (
+                <div
+                  className="order-detail_item"
+                  key={`${selectedOrder._id}-${item.product._id}`}
+                >
+                  <div className="order-detail_item-info">
+                    <img src={item.product.image} alt={item.product.name} />
+                    <div>
+                      <h4>{item.product.name}</h4>
+                      <p>Số lượng: {item.quantity}</p>
+                    </div>
+                  </div>
+                  <div className="order-detail_item-meta">
+                    <Tag
+                      color={item.status === "Đã xác nhận" ? "green" : "gold"}
+                    >
+                      {item.status}
+                    </Tag>
+                    <span>{changeCurrencyVnd(item.product.price)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="order-detail_total">
+              <span>Tổng tiền</span>
+              <strong>
+                {changeCurrencyVnd(
+                  selectedOrder.items.reduce((sum, item) => {
+                    return sum + item.product.price * item.quantity;
+                  }, 0)
+                )}
+              </strong>
+            </div>
+          </div>
+        )}
+      </Modal>
     </>
   );
 };

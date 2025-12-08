@@ -18,8 +18,8 @@ import { VnpayModule } from '@khoimd/nestjs-vnpay';
       { name: Pay.name, schema: PaySchema },
     ]),
     VnpayModule.register({
-      tmnCode: 'GZTTPTHX',
-      secureSecret: '028OPHLBRR9B2CHWMNDV0SLSNP8FYNXG',
+      tmnCode: 'N79ZOB84',
+      secureSecret: '26ZE1YMDBRLXEVR1TSLIEIDDYQLBDRZS',
       vnpayHost: 'https://sandbox.vnpayment.vn',
     }),
   ],

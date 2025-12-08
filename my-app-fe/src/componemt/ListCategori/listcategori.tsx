@@ -2,11 +2,6 @@
 import { Button, Card } from "antd";
 import { useState } from "react";
 import "@/Page/Customer/HomePage/homepage.scss";
-import Start from "@/img/start.png";
-import Image from "next/image";
-import Cart from "@/img/cart.png";
-import Heart from "@/img/heart.png";
-import { Router } from "next/router";
 import { useRouter } from "next/navigation";
 import { changeCurrencyVnd } from "@/utils/helper";
 
@@ -40,40 +35,29 @@ const ListCategori = (props: IProps) => {
     : products;
   return (
     <>
-      <div className="list-categori">
+      <section className="list-categori">
         <div className="list-container">
-          <div className="list-categori__title">Top Categoris</div>
+          <div>
+            <p className="eyebrow">Danh mục nổi bật</p>
+            <h2 className="list-categori__title">Top Categories</h2>
+          </div>
           <div className="list-categori__items">
-            <span
+            <button
+              className={`chip ${selectedCategory === null ? "active" : ""}`}
               onClick={() => setSelectedCategory(null)}
-              style={{
-                padding: "6px 12px",
-                backgroundColor:
-                  selectedCategory === null ? "#1677ff" : "transparent",
-                color: selectedCategory === null ? "white" : "black",
-                borderRadius: 6,
-                cursor: "pointer",
-                fontWeight: "bold",
-              }}
             >
-              All
-            </span>
+              Tất cả
+            </button>
             {uniqueCategories.map((cat) => (
-              <span
+              <button
                 key={cat._id}
+                className={`chip ${
+                  selectedCategory === cat._id ? "active" : ""
+                }`}
                 onClick={() => setSelectedCategory(cat._id)}
-                style={{
-                  padding: "6px 12px",
-                  backgroundColor:
-                    selectedCategory === cat._id ? "#1677ff" : "transparent",
-                  color: selectedCategory === cat._id ? "white" : "black",
-                  borderRadius: 6,
-                  cursor: "pointer",
-                  marginLeft: 8,
-                }}
               >
                 {cat.name}
-              </span>
+              </button>
             ))}
           </div>
         </div>
@@ -84,48 +68,30 @@ const ListCategori = (props: IProps) => {
               <Card
                 key={product._id}
                 hoverable
-                style={{
-                  width: "300px",
-                  height: "310px",
-                  margin: "10px",
-                  borderRadius: "10px",
-                }}
-                cover={
-                  <img alt="example" src={product.image} className="item-img" />
-                }
+                className="product-card"
+                cover={<img alt={product.name} src={product.image} />}
               >
                 <div className="item-name">{product.name}</div>
                 <div className="item-price">
-                  Giá: {changeCurrencyVnd(product.price)} / Kg
+                  {changeCurrencyVnd(product.price)} / Kg
                 </div>
-                <div className="item-addcart">
-                  <Button
-                    onClick={() => router.push(`/detail/${product._id}`)}
-                    style={{
-                      backgroundColor: "#7AEF87",
-                      borderColor: "#7AEF87",
-                      color: "#fff",
-                    }}
-                  >
-                    Mua Ngay
-                  </Button>
-                </div>
+                <Button
+                  block
+                  // type="primary"
+                  onClick={() => router.push(`/detail/${product._id}`)}
+                >
+                  Xem chi tiết
+                </Button>
               </Card>
             ))}
-            <div
-              style={{
-                gridColumn: "1 / -1",
-                display: "flex",
-                justifyContent: "center",
-                marginTop: 16,
-                marginBottom: 16
-              }}
-            >
-              <Button onClick={()=> router.push(`/shop`)}>Xem Thêm</Button>
-            </div>
+          </div>
+          <div className="list-categori__more">
+            <Button onClick={() => router.push(`/shop`)} size="large">
+              Xem thêm sản phẩm
+            </Button>
           </div>
         </div>
-      </div>
+      </section>
     </>
   );
 };

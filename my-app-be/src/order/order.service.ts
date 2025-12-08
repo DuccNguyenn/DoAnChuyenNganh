@@ -66,6 +66,7 @@ export class OrderService {
 
     return orders.map((order) => ({
       _id: order._id,
+      // createdAt: order.createdAt,
       user: {
         _id: (order as any).user._id,
         name: (order as any).user.name,
@@ -482,22 +483,21 @@ export class OrderService {
     // 4. Build URL thanh toán VNPay (PHẦN QUAN TRỌNG NHẤT)
     try {
       const vnpayParams = {
-        vnp_Amount: amount,
-        vnp_TxnRef: order._id.toString(),
+        vnp_Amount: amount, // 1. Nhân 100 theo chuẩn VNPAY
+        vnp_TxnRef: `${order._id.toString()}_${new Date().getTime()}`, // 2. Thêm time để không bị lỗi trùng lặp mã GD
         vnp_IpAddr: ipAddr,
-        vnp_OrderInfo: `Thanh toán đơn hàng`,
+        vnp_OrderInfo: `Thanh toan don hang ${order._id}`,
         vnp_OrderType: 'other' as any,
         vnp_Locale: 'vn' as any,
-        vnp_ReturnUrl:
-          'https://store.loca.lt/order/vnpay_return',
+        vnp_ReturnUrl: 'http://localhost:8080/order/vnpay_return', // 3. Sửa https thành http
       };
 
       // Dòng này là nơi có thể đang gây ra lỗi
       const paymentUrl = this.vnpayService.buildPaymentUrl(vnpayParams);
+      console.log('✅ URL Thanh toán tạo ra:', paymentUrl);
 
       return { order, paymentUrl };
     } catch (error) {
-
       // Ném lỗi để frontend nhận được thông báo
       throw new BadRequestException(`Lỗi từ service VNPAY: ${error.message}`);
     }
@@ -505,6 +505,8 @@ export class OrderService {
   // ...
 
   // Xử lý callback từ VNPay
+  // Trong file order.service.ts
+
   async handleVNPayReturn(query: any) {
     const check = this.vnpayService.verifyReturnUrl(query);
 
@@ -512,23 +514,38 @@ export class OrderService {
       return { message: 'Xác thực thất bại', query };
     }
 
-    const orderId = query['vnp_TxnRef'];
+    // --- SỬA ĐOẠN NÀY ---
+    // Lấy chuỗi thô từ VNPAY (Ví dụ: 6924..._17639...)
+    const transactionRef = query['vnp_TxnRef'];
+
+    // Cắt bỏ phần đuôi thời gian đi, chỉ lấy phần ID ở đầu
+    const orderId = transactionRef.split('_')[0];
+    // -------------------
+
     const rspCode = query['vnp_ResponseCode'];
 
     if (rspCode === '00') {
+      // Bây giờ orderId đã sạch, findById sẽ chạy ngon lành
       const order = await this.orderModel.findById(orderId);
+
       if (!order) throw new BadRequestException('Không tìm thấy đơn hàng');
 
+      // ... (Giữ nguyên logic cập nhật kho của bạn) ...
       for (const item of order.items) {
         await this.productsModel.findByIdAndUpdate(item.product, {
           $inc: { quantity: -item.quantity },
         });
-        item.status = 'Đã xác nhận';
+        // item.status = 'Đã xác nhận'; // Logic cũ của bạn
       }
-      await order.save();
+
+      // Update trạng thái đơn hàng (Tuỳ logic của bạn)
+      await this.orderModel.findByIdAndUpdate(orderId, {
+        'items.$[].status': 'Đã xác nhận', // Ví dụ update hết thành đã xác nhận
+      });
 
       return { message: 'Thanh toán thành công', orderId };
     } else {
+      // Trường hợp thất bại cũng phải dùng orderId đã cắt sạch
       await this.orderModel.findByIdAndUpdate(orderId, {
         'items.$[].status': 'Thanh toán thất bại',
       });

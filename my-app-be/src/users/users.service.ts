@@ -103,7 +103,6 @@ export class UsersService {
   async findbyEmail(email: string) {
     return await this.userModal.findOne({ email });
   }
-
   async remove(_id: string) {
     //check id
     if (mongoose.isValidObjectId(_id)) {
@@ -218,7 +217,7 @@ export class UsersService {
 
   async searchUsers(searchTerm: string, limit: number = 10) {
     if (!searchTerm || searchTerm.trim() === '') {
-      throw new BadRequestException('Vui lòng nhập đúng định dạng')
+      throw new BadRequestException('Vui lòng nhập đúng định dạng');
     }
 
     const searchRegex = { $regex: searchTerm.trim(), $options: 'i' };

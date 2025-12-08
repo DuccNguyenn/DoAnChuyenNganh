@@ -8,7 +8,6 @@ import {
   SyncOutlined,
   TruckOutlined,
 } from "@ant-design/icons";
-import Secure from "@/img/secure.png";
 import Banner1 from "@/img/banner1.png";
 import Banner2 from "@/img/banner2.png";
 import { useRouter } from "next/navigation";
@@ -19,87 +18,94 @@ const HomePage = () => {
   return (
     <>
       <div className="home-container">
-        <div className="home-blg">
-          <div className="home-blg-title">
+        <section className="home-hero">
+          <div className="home-hero_content">
+            <span className="home-hero_badge">Fresh & Organic</span>
             <h1>
-              Shop trái cây Online <span className="highlight">Grocery</span>
+              Trái cây sạch giao tận nhà <span>chỉ trong vài giờ</span>
             </h1>
             <p>
-              Trải nghiệm mua sắm hàng tạp hóa và giao hàng tận nhà nhanh chóng
-              với nhiều loại sản phẩm tươi sống và các mặt hàng thiết yếu
+              Khám phá hơn 200+ sản phẩm tươi mới mỗi ngày từ Green Grocery.
+              Chúng tôi thu hoạch, đóng gói và giao nhanh để bạn luôn nhận được
+              chất lượng tốt nhất.
             </p>
-            <button
-              onClick={() => router.push("/about")}
-              className="learn-more-btn"
-            >
-              Xem Thêm
-            </button>
-          </div>
-          <div>
-            <Image src={ImgSlider} alt="Slider" className="home-blg-img" />
-          </div>
-        </div>
-
-        <div className="home-hotell">
-          <div className="home-hotell-support">
-            <CustomerServiceOutlined
-              style={{ marginRight: "10px", fontSize: "25px" }}
-            />
-            <div className="home-hotell-support-text">
-              <h4>Support 24/7</h4>
-              <p>Dedicated support</p>
+            <div className="home-hero_actions">
+              <Button
+                type="primary"
+                size="large"
+                onClick={() => router.push("/shop")}
+              >
+                Mua ngay
+              </Button>
+              <Button size="large" onClick={() => router.push("/about")}>
+                Tìm hiểu thêm
+              </Button>
             </div>
-          </div>
-          <div className="home-hotell-payment">
-            <SafetyCertificateOutlined
-              style={{ marginRight: "10px", fontSize: "25px" }}
-            />
-            <div>
-              <h4>Secure Payment</h4>
-              <p>ensure your money is safe</p>
-            </div>
-          </div>
-          <div className="home-hotell-refund">
-            <SyncOutlined style={{ marginRight: "10px", fontSize: "25px" }} />
-            <div>
-              <h4>Refundable</h4>
-              <p>Damage items can refund it</p>
-            </div>
-          </div>
-          <div className="home-hotell-ship">
-            <TruckOutlined style={{ marginRight: "10px", fontSize: "33px" }} />
-            <div>
-              <h4>Free Shipping</h4>
-              <p>On order over</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="home-banner">
-          <div className="home-banner-container">
-            <div className="home-banner-one">
-              <Image src={Banner1} alt="Secure" className="home-banner1-img" />
-              <div className="banner1-content">
-                <p className="sale-label">SUMMER SALE</p>
-                <h3>
-                  <span className="discount">40% OFF</span>
-                </h3>
-                <h2 className="product-title">Fresh Fruit</h2>
-                <p className="product">%100</p>
-                <button onClick={() => router.push("/shop")}  className="shop-btn">Shop Now ➤</button>
+            <div className="home-hero_stats">
+              <div>
+                <strong>15k+</strong>
+                <span>Khách hàng hài lòng</span>
+              </div>
+              <div>
+                <strong>120+</strong>
+                <span>Sản phẩm có sẵn</span>
               </div>
             </div>
+          </div>
+          <div className="home-hero_media">
+            <Image src={ImgSlider} alt="Trái cây tươi" priority />
+          </div>
+        </section>
 
-            <div className="home-banner-two">
-              <div className="banner2-content">
-                <h1>Fresh</h1>
-                <h1>Delivered</h1>
-                <h1>Daily</h1>
-              </div>
-              <Image src={Banner2} alt="Secure" className="home-banner2-img" />
+        <section className="home-highlights">
+          {[
+            {
+              icon: <CustomerServiceOutlined />,
+              title: "Hỗ trợ 24/7",
+              desc: "Tư vấn tận tình mọi lúc",
+            },
+            {
+              icon: <SafetyCertificateOutlined />,
+              title: "Thanh toán an toàn",
+              desc: "Nhiều phương thức linh hoạt",
+            },
+            {
+              icon: <SyncOutlined />,
+              title: "Đổi trả dễ dàng",
+              desc: "Miễn phí trong 48 giờ",
+            },
+            {
+              icon: <TruckOutlined />,
+              title: "Miễn phí giao nhanh",
+              desc: "Đơn từ 299.000đ",
+            },
+          ].map((item) => (
+            <div className="highlight-card" key={item.title}>
+              <div className="icon">{item.icon}</div>
+              <h4>{item.title}</h4>
+              <p>{item.desc}</p>
+            </div>
+          ))}
+        </section>
+
+        <section className="home-promos">
+          <div className="promo-large">
+            <Image src={Banner1} alt="Khuyến mãi mùa hè" />
+            <div className="promo-content">
+              <span>Summer sale</span>
+              <h3>Giảm 40% trái cây nhập khẩu</h3>
+              <p>Số lượng giới hạn – giao nhanh trong ngày.</p>
+              <Button onClick={() => router.push("/shop")}>Shop now</Button>
             </div>
           </div>
-        </div>
+          <div className="promo-small">
+            <div className="promo-small_content">
+              <h4>Fresh • Delivered • Daily</h4>
+              <p>Đặt trước 10h sáng, nhận hàng trước 14h.</p>
+            </div>
+            <Image src={Banner2} alt="Giao hàng mỗi ngày" />
+          </div>
+        </section>
       </div>
     </>
   );

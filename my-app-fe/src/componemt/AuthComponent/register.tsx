@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import type { FormProps } from "antd";
-import { Button, Col, Form, Input, Row, Typography } from "antd";
+import { Button, Form, Input, Typography } from "antd";
 import Link from "next/link";
 import { sendRequest } from "@/utils/api";
 import { useRouter } from "next/navigation";
@@ -9,6 +9,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Logo from "@/img/logo.png";
 import Image from "next/image";
+import "./login.scss";
 
 const { Title, Text } = Typography;
 
@@ -53,83 +54,65 @@ const Register = () => {
   };
 
   return (
-    <Row style={{ minHeight: "100vh", margin: 0 }}>
-      <Col
-        xs={24}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#fff",
-          padding: 0,
-          margin: 0,
-          minHeight: "100vh",
-        }}
-      >
-        <div
-          style={{
-            width: "100%",
-            maxWidth: 500,
-            padding: 60,
-          }}
-        >
-          <div style={{ textAlign: "center", marginBottom: 24 }}>
-            <Image
-              src={Logo}
-              alt="Logo"
-              style={{ width: "60%", marginBottom: 8 }}
-            />
-            <Title level={3} style={{ margin: 0 }}>
-              Tạo tài khoản mới
-            </Title>
-          </div>
-          <Form
-            name="basic"
-            onFinish={onFinish}
-            autoComplete="off"
-            layout="vertical"
-          >
-            <Form.Item
-              label="Email"
-              name="email"
-              rules={[
-                { required: true, message: "Vui lòng nhập email" },
-                { type: "email", message: "Email không hợp lệ" },
-              ]}
-            >
-              <Input />
-            </Form.Item>
-
-            <Form.Item
-              label="Mật Khẩu"
-              name="password"
-              rules={[{ required: true, message: "Vui lòng nhập mật khẩu" }]}
-            >
-              <Input.Password />
-            </Form.Item>
-
-            <Form.Item
-              label="Tên"
-              name="name"
-              rules={[{ required: true, message: "Vui lòng nhập tên" }]}
-            >
-              <Input />
-            </Form.Item>
-
-            <Form.Item>
-              <Button type="primary" htmlType="submit" block>
-                Đăng Ký
-              </Button>
-            </Form.Item>
-          </Form>
-
-          <div style={{ textAlign: "center", marginTop: 16 }}>
-            <Text>Đã có tài khoản? </Text>
-            <Link href="/auths/login">Đăng nhập</Link>
-          </div>
+    <div className="auth-page auth-register">
+      <div className="auth-card">
+        <div className="auth-card_header">
+          <Image src={Logo} alt="Logo" className="auth-logo" />
+          <Title level={3} className="auth-title">
+            Tạo tài khoản mới
+          </Title>
+          <Text className="auth-subtitle">
+            Đăng ký để lưu thông tin và theo dõi lịch sử đơn hàng của bạn.
+          </Text>
         </div>
-      </Col>
-    </Row>
+        <Form
+          name="register-form"
+          onFinish={onFinish}
+          autoComplete="off"
+          layout="vertical"
+          className="auth-form"
+        >
+          <Form.Item
+            label="Email"
+            name="email"
+            rules={[
+              { required: true, message: "Vui lòng nhập email" },
+              { type: "email", message: "Email không hợp lệ" },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+
+          <Form.Item
+            label="Mật khẩu"
+            name="password"
+            rules={[{ required: true, message: "Vui lòng nhập mật khẩu" }]}
+          >
+            <Input.Password />
+          </Form.Item>
+
+          <Form.Item
+            label="Tên"
+            name="name"
+            rules={[{ required: true, message: "Vui lòng nhập tên" }]}
+          >
+            <Input />
+          </Form.Item>
+
+          <Form.Item>
+            <Button type="primary" htmlType="submit" block>
+              Đăng ký
+            </Button>
+          </Form.Item>
+        </Form>
+
+        <div className="auth-switch">
+          <Text>Đã có tài khoản? </Text>
+          <Link href="/auths/login">Đăng nhập</Link>
+        </div>
+      </div>
+      <ToastContainer position="top-right" autoClose={3000} />
+    </div>
   );
 };
 

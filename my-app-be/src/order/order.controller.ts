@@ -140,9 +140,7 @@ export class OrderController {
   }
   @Public()
   @Post('create-vnpay')
-  async createOrderWithVNPay(
-    @Body() body: CreateOrderDto,
-  ) {
+  async createOrderWithVNPay(@Body() body: CreateOrderDto) {
     // Chỉ cần thêm 3 dòng này
     const data = await this.orderService.createOrderWithVNPay(body);
     return {
@@ -154,7 +152,8 @@ export class OrderController {
 
   @Public()
   @Get('vnpay_return')
-  async vnpayReturn(@Query() query: any, @Res() res: Response) { // <-- 3. Inject res
+  async vnpayReturn(@Query() query: any, @Res() res: Response) {
+    // <-- 3. Inject res
     const result = await this.orderService.handleVNPayReturn(query);
 
     if (result.message.includes('thành công')) {

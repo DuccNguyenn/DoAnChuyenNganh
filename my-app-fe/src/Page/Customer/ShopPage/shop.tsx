@@ -2,12 +2,10 @@
 import React, { useState } from "react";
 import BannerShop from "@/img/bannershop.png";
 import Image from "next/image";
-import { Button, Card, Menu, MenuProps } from "antd";
-import { CheckCircleFilled, CheckCircleOutlined } from "@ant-design/icons";
+import { Button, Card } from "antd";
 import { useRouter } from "next/navigation";
 import { changeCurrencyVnd } from "@/utils/helper";
 import "./shop.scss";
-type MenuItem = Required<MenuProps>["items"][number];
 interface ICategory {
   _id: string;
   name: string;
@@ -28,128 +26,74 @@ interface IProps {
 const ShopPage = (props: IProps) => {
   const { products } = props;
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const router = useRouter();
+
   const uniqueCategories = Array.from(
     new Map(
       products.map((item) => [item?.categori?._id, item.categori])
     ).values()
   );
-  const categoryMenuItems: MenuItem[] = [
-    {
-      key: "all",
-      label: (
-        <span style={{ display: "flex", alignItems: "center" }}>
-          {selectedCategory === null ? (
-            <CheckCircleFilled style={{ color: "#7AEF87", marginRight: 8 }} />
-          ) : (
-            <CheckCircleOutlined style={{ color: "#ccc", marginRight: 8 }} />
-          )}
-          Tất cả
-        </span>
-      ),
-    },
-    ...uniqueCategories.map((cat) => ({
-      key: cat._id,
-      label: (
-        <span style={{ display: "flex", alignItems: "center" }}>
-          {selectedCategory === cat._id ? (
-            <CheckCircleFilled style={{ color: "#7AEF87", marginRight: 8 }} />
-          ) : (
-            <CheckCircleOutlined style={{ color: "#ccc", marginRight: 8 }} />
-          )}
-          {cat.name}
-        </span>
-      ),
-    })),
-  ];
-  const items: MenuItem[] = [
-    {
-      key: "sub1",
-      label: "Tất cả danh mục",
-      style: { color: "#333" },
-      children: [
-        {
-          key: "g1",
-          type: "group",
-          children: categoryMenuItems,
-        },
-      ],
-    },
-    {
-      type: "divider",
-    },
-  ];
-  const onClick: MenuProps["onClick"] = (e) => {
-    if (e.key === "all") {
-      setSelectedCategory(null);
-    } else {
-      setSelectedCategory(e.key);
-    }
-  };
+
   const filteredProducts = selectedCategory
     ? products.filter((p) => p.categori._id === selectedCategory)
     : products;
-  const router = useRouter();
+
   return (
     <>
-      <div className="shop-container">
-        <div className="shop-container_banner">
-          <Image
-            src={BannerShop}
-            alt="shop"
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
-          />
-        </div>
-
-        <div className="shop-container_list">
-          <div className="list__categoris">
-            <Menu
-              onClick={onClick}
-              style={{ width: 256 }}
-              defaultSelectedKeys={["all"]}
-              defaultOpenKeys={["sub1"]}
-              mode="inline"
-              items={items}
-            />
+      <div className="shop-page">
+        <section className="shop-hero">
+          <div className="shop-hero_content">
+            <span>Green Grocery Marketplace</span>
+            <h1>Chọn trái cây theo phong cách của bạn</h1>
+            <p>
+              Bộ lọc nhanh, phân loại rõ ràng giúp bạn tìm được sản phẩm tươi
+              ngon hợp khẩu vị chỉ trong vài giây.
+            </p>
           </div>
-          <div className="list__products">
-            {filteredProducts.map((product) => (
-              <Card
-                key={product._id}
-                hoverable
-                style={{
-                  width: "300px",
-                  height: "310px",
-                  margin: "10px",
-                  borderRadius: "10px",
-                }}
-                cover={
-                  <img alt="example" src={product.image} className="item-img" />
-                }
+          <div className="shop-hero_media">
+            <Image src={BannerShop} alt="Banner shop" />
+          </div>
+        </section>
+
+        <section className="shop-filter">
+          <button
+            className={`chip ${selectedCategory === null ? "active" : ""}`}
+            onClick={() => setSelectedCategory(null)}
+          >
+            Tất cả
+          </button>
+          {uniqueCategories.map((cat) => (
+            <button
+              key={cat._id}
+              className={`chip ${selectedCategory === cat._id ? "active" : ""}`}
+              onClick={() => setSelectedCategory(cat._id)}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </section>
+
+        <section className="shop-grid">
+          {filteredProducts.map((product) => (
+            <Card
+              key={product._id}
+              hoverable
+              className="shop-card"
+              cover={<img alt={product.name} src={product.image} />}
+            >
+              <div className="item-name">{product.name}</div>
+              <div className="item-price">
+                {changeCurrencyVnd(product.price)} / Kg
+              </div>
+              <Button
+                block
+                onClick={() => router.push(`/detail/${product._id}`)}
               >
-                <div className="item-name">{product.name}</div>
-                <div className="item-price">
-                  Giá: {changeCurrencyVnd(product.price)} / Kg
-                </div>
-                <div className="item-addcart">
-                  <Button
-                    onClick={() => router.push(`/detail/${product._id}`)}
-                    style={{
-                      backgroundColor: "#7AEF87",
-                      borderColor: "#7AEF87",
-                      color: "#fff",
-                    }}
-                  >
-                    Xem Thêm
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-
-        <div className="shop-container_footer">
-          
-        </div>
+                Xem sản phẩm
+              </Button>
+            </Card>
+          ))}
+        </section>
       </div>
     </>
   );
